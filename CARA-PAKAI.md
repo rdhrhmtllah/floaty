@@ -1,145 +1,105 @@
 # Cara pakai Floaty
 
-Untuk memasang, ikuti [README](https://github.com/rdhrhmtllah/floaty#pasang). Tanda **(helper)** berarti fitur itu perlu helper Windows.
+Belum dipasang? [Ke sini dulu](https://github.com/rdhrhmtllah/floaty#cara-pasang).
 
-- [Membuka dan menutup PiP](#membuka-dan-menutup-pip)
-- [Kontrol dasar](#kontrol-dasar)
-- [Semua tombol keyboard](#semua-tombol-keyboard)
-- [Memindah dan mengubah ukuran](#memindah-dan-mengubah-ukuran)
-- [Subtitle](#subtitle)
-- [Menonton serial](#menonton-serial)
-- [Reels, Shorts, dan TikTok](#reels-shorts-dan-tiktok)
-- [Panel pengaturan cepat](#panel-pengaturan-cepat)
-- [Halaman Pengaturan](#halaman-pengaturan)
-- [Google Meet](#google-meet)
-- [Kalau ada masalah](#kalau-ada-masalah)
+Yang ada tanda 🪟 butuh helper Windows. Kalau kamu pasang lewat PowerShell, helper-nya sudah ikut.
 
-## Membuka dan menutup PiP
+## Buka dan tutup
 
-Ada tiga cara membuka:
+Arahkan kursor ke video, klik ikon PiP di sebelah kanannya. Bisa juga pakai `Alt+Shift+P`.
 
-1. Arahkan kursor ke video, lalu klik ikon PiP di sisi kanannya.
-2. Tekan **Alt+Shift+P** di halaman video.
-3. Pindah ke tab lain saat video diputar (Auto-PiP). Saat kamu kembali ke tab videonya, PiP menutup sendiri. PiP yang kamu buka sendiri tidak ikut tertutup.
+Kalau kamu pindah tab pas video lagi jalan, PiP kebuka sendiri, dan nutup lagi waktu kamu balik ke tab itu. Kalau kamu yang buka manual, dia nggak akan nutup sendiri.
 
-Tiga tombol di kanan atas jendela: kembali ke tab video, minimalkan **(helper)**, dan tutup. **Esc** juga menutup jendela.
+Di pojok kanan atas ada tiga tombol: balik ke tab video, minimalkan 🪟, dan tutup.
 
-## Kontrol dasar
+## Pakai mouse
 
-- **Klik sekali** pada gambar memunculkan atau menyembunyikan kontrol. Video tidak ikut terjeda.
-- **Klik dua kali** untuk layar penuh, ulangi untuk kembali **(helper)**.
-- **Tahan klik** untuk memutar 2× selama ditahan.
-- **Jeda** lewat tombol koral di bar atau **Spasi**.
-- **Scroll** di atas video mengubah volume. Di Reels, scroll mengganti video.
+- Klik sekali: munculin atau sembunyiin tombol. Videonya nggak ke-pause.
+- Klik dua kali: layar penuh 🪟
+- Tahan: ngebut 2× selama ditahan
+- Tarik gambarnya: pindahin jendela 🪟. Dia nempel sendiri di pinggir layar, tahan `Ctrl` kalau nggak mau nempel.
+- Tarik pojok kanan bawah: ubah ukuran. Pakai helper, semua sisi bisa ditarik.
+- Scroll: volume. Di Reels, scroll buat ganti video.
 
-Saat kontrol tersembunyi, garis tipis di tepi bawah menunjukkan posisi video.
+## Pakai keyboard
 
-## Semua tombol keyboard
-
-Di jendela PiP:
-
-| Tombol | Hasil |
+| Tombol | Buat apa |
 |---|---|
-| **Spasi** | Putar atau jeda |
-| **←** / **→** | Mundur atau maju 10 detik (bisa diganti 5 atau 15) |
-| **↑** / **↓** | Volume; di Reels, video sebelumnya atau berikutnya |
-| **M** | Bisukan |
-| **K** | Pilih kecepatan |
-| **F** | Layar penuh **(helper)** |
-| **S** | Maju 20 detik (video di atas 5 menit) |
-| **N** | Episode berikutnya, kalau situsnya punya tombol itu |
-| **B** | Tandai titik A, lalu titik B, lalu matikan ulang A–B |
-| **C** | Simpan screenshot PNG ke folder unduhan |
-| **L** / **D** | Suka / simpan (Reels) |
-| **Esc** | Tutup panel, lalu tutup PiP |
+| `Spasi` | play / pause |
+| `←` `→` | mundur / maju 10 detik (bisa diganti 5 atau 15) |
+| `↑` `↓` | volume, atau ganti video di Reels |
+| `M` | mute |
+| `K` | pilih kecepatan |
+| `F` | layar penuh 🪟 |
+| `S` | maju 20 detik, buat video di atas 5 menit |
+| `N` | episode berikutnya, kalau situsnya punya |
+| `B` | tandai awal, tekan lagi tandai akhir, tekan lagi buat berhenti ngulang |
+| `C` | screenshot, masuk ke folder unduhan |
+| `L` `D` | like / simpan di Reels |
+| `Esc` | tutup |
 
-Dari aplikasi mana pun, selama PiP terbuka **(helper)**:
+Yang ini jalan dari aplikasi mana aja selama PiP kebuka 🪟:
 
-| Tombol | Hasil |
+| Tombol | Buat apa |
 |---|---|
-| **Ctrl+Alt+P** | Putar atau jeda |
-| **Ctrl+Alt+←** / **→** | Mundur atau maju |
-| **Ctrl+Alt+↑** / **↓** | Volume |
-| **Ctrl+Alt+N** | Episode berikutnya |
-| **Ctrl+Alt+F** | Layar penuh |
-| **Ctrl+Alt+M** | Minimalkan atau tampilkan lagi |
-| **Ctrl+Alt+H** | Tampilkan atau sembunyikan bar jendela |
-| **Ctrl+Alt+T** | Tembus klik nyala atau mati |
-
-## Memindah dan mengubah ukuran
-
-- **Pindahkan (helper):** tekan gambar dan tarik. Jendela menempel di dekat tepi layar; tahan **Ctrl** supaya bebas.
-- **Ubah ukuran:** tarik ikon di sudut kanan bawah. Dengan helper, semua tepi dan sudut bisa ditarik. Rasio video selalu terjaga.
-- **Tempel ke sudut, ukuran cepat, transparan, dan tembus klik (helper)** ada di panel, tab **Jendela**.
-
-Kalau jendelanya sedang tembus klik, matikan dengan **Ctrl+Alt+T** atau lewat klik kanan ikon Floaty di tray Windows.
+| `Ctrl+Alt+P` | play / pause |
+| `Ctrl+Alt+←` `→` | mundur / maju |
+| `Ctrl+Alt+↑` `↓` | volume |
+| `Ctrl+Alt+N` | episode berikutnya |
+| `Ctrl+Alt+F` | layar penuh |
+| `Ctrl+Alt+M` | minimalkan / munculin lagi |
+| `Ctrl+Alt+H` | munculin / sembunyiin bar jendela |
+| `Ctrl+Alt+T` | tembus klik |
 
 ## Subtitle
 
-Tombol subtitle di bar menyalakan atau mematikannya. Di panel, tab **Subtitle** mengatur ukuran, posisi, latar, dan geser waktu.
+Nyala-matiin dari tombol subtitle di bar. Ukuran, posisi, latar, dan timing-nya ada di ikon slider, tab **Subtitle**.
 
-- Teks mengikuti besar jendela dan mengecil sendiri kalau kalimatnya terlalu panjang.
-- Subtitle bawaan video bisa digeser lebih cepat atau lebih lambat. Subtitle yang digambar situs hanya bisa dibuat lebih lambat.
+Kalau subtitle telat atau kecepetan, geser timing-nya di situ. Khusus subtitle yang digambar sama situsnya sendiri, cuma bisa dibikin lebih lambat.
 
-## Menonton serial
+## Reels, Shorts, TikTok
 
-- **Lanjut dari posisi terakhir** ditawarkan saat kamu membuka video yang sama lagi di PiP (video di atas 5 menit).
-- Tombol **episode berikutnya** menekan tombol milik situs, dan PiP tetap terbuka.
-- **+20** melewati bagian pembuka sedikit demi sedikit.
-- **Timer tidur** ada di panel, tab **Alat**.
+Buka dulu Reels, Shorts, atau TikTok-nya, baru buka PiP. Habis itu tabnya boleh ditinggal.
 
-## Reels, Shorts, dan TikTok
+Like dan simpan itu mencet tombol asli situsnya, jadi harus sudah login. Kalau situsnya nggak punya tombol simpan, videonya ditandai bintang di riwayat Floaty.
 
-Buka umpan Shorts, Instagram Reels, Facebook Reels, atau TikTok, lalu buka PiP. Tab aslinya boleh tersembunyi.
+Ikon panah ke bawah di bar itu auto-scroll. Pengaturannya di ikon slider, tab **Reels**:
 
-- **Ganti video:** panah di sisi kanan, **↑/↓**, atau scroll.
-- **Suka, simpan, dan salin link** ada di bar. Suka dan simpan menekan tombol asli situs, jadi kamu harus sudah login di tab itu. Kalau situsnya tidak punya tombol simpan, videonya diberi bintang di riwayat Floaty.
-- **Auto-scroll:** ikon panah turun di bar.
+- **Ulang**: tiap video diputar berapa kali sebelum pindah
+- **Maks**: pindah setelah 15, 30, atau 60 detik walau belum selesai
+- **Lewati iklan**: ya, dilewatin
+- **Berhenti**: pause setelah 10 atau 20 video, atau 15 atau 30 menit
+- **Volume rata**: biar nggak kaget kalau ada video yang tiba-tiba kencang. Nggak bisa di TikTok.
 
-Di panel, tab **Reels**:
+Reels yang pernah kamu tonton ada di halaman pengaturan. Bisa dicari, dibintangi, atau dihapus.
 
-| Pilihan | Fungsi |
-|---|---|
-| Ulang | Putar tiap video 1, 2, atau 3 kali sebelum pindah |
-| Maks | Pindah setelah 15, 30, atau 60 detik |
-| Lewati iklan | Langsung melewati video berlabel iklan |
-| Berhenti | Jeda setelah 10 atau 20 video, atau 15 atau 30 menit |
-| Volume rata | Menyamakan keras suara antar video (tidak bisa di TikTok) |
+## Isi ikon slider
 
-**Riwayat reels** ada di halaman Pengaturan. Kamu bisa mencari, memberi bintang, membuka lagi, atau menghapusnya.
+- **Umum**: kecepatan, buka otomatis di situs ini, lanjut posisi terakhir, lompatan
+- **Subtitle**: yang tadi
+- **Jendela** 🪟: tempel ke pojok, ukuran, transparan, tembus klik
+- **Alat**: penguat suara, timer tidur, ulang A–B, screenshot
 
-## Panel pengaturan cepat
-
-Klik ikon slider di bar. **Esc** menutupnya.
-
-| Tab | Isi |
-|---|---|
-| Umum | Kecepatan, Auto-PiP di situs ini, tawaran lanjut posisi, lompatan |
-| Reels | Hanya muncul di Reels, Shorts, dan TikTok |
-| Subtitle | Ukuran, posisi, latar, geser waktu |
-| Jendela | Tempel ke sudut, ukuran, transparan, tembus klik **(helper)** |
-| Alat | Penguat suara, timer tidur, ulang A–B, screenshot |
-
-## Halaman Pengaturan
-
-Klik kanan ikon Floaty di toolbar, lalu **Options**. Di sana kamu bisa mengatur Auto-PiP untuk semua situs atau per situs, memilih apa yang diingat, mengatur gaya subtitle, dan menghapus data yang tersimpan.
+Pengaturan yang lebih lengkap ada di klik kanan ikon Floaty, lalu **Options**.
 
 ## Google Meet
 
-Pilih ikon PiP pada presentasi atau peserta yang ingin dilihat. Suara dan kontrol rapat tetap di tab Meet. Auto-PiP mati secara bawaan di Meet karena Meet punya fitur sendiri.
+Pilih ikon PiP di presentasi atau orang yang mau dilihat. Suara dan tombol rapatnya tetap di tab Meet. Buka otomatis dimatiin di sini karena Meet sudah punya sendiri.
 
-## Kalau ada masalah
+## Kok nggak jalan?
 
-**Ikon PiP tidak muncul.** Muat ulang tab videonya. Tab yang sudah terbuka sebelum ekstensi dipasang tidak langsung ikut.
+**Ikon PiP-nya nggak ada.** Refresh dulu tabnya. Tab yang sudah kebuka sebelum Floaty dipasang nggak langsung kebaca.
 
-**Muncul "Helper belum terhubung".** Jalankan **Pasang Helper.cmd**, muat ulang ekstensi, lalu muat ulang tab videonya.
+**Muncul "Helper belum terhubung".** Jalankan `Pasang Helper.cmd` di folder `Floaty\helper`, muat ulang ekstensinya, lalu refresh tab video.
 
-**Pemasang bilang Floaty Helper.exe tidak ditemukan.** Ekstrak seluruh isi ZIP dulu. Jangan jalankan dari dalam ZIP.
+**Jendelanya nggak bisa diklik.** Tembus kliknya lagi nyala. Tekan `Ctrl+Alt+T`, atau klik kanan ikon Floaty di dekat jam.
 
-**Klik pertama membuka iklan situs.** Tutup iklannya, lalu klik ikon PiP sekali lagi.
+**Yang kebuka malah PiP biasa.** Videonya dikunci DRM, atau situsnya emang nolak.
 
-**Yang terbuka malah PiP bawaan browser.** Videonya berproteksi DRM atau situsnya memblokir jendela khusus. Shift+klik pada ikon PiP juga sengaja membuka versi bawaan.
+**Diklik malah keluar iklan.** Itu dari situsnya. Tutup iklannya, klik lagi ikon PiP-nya.
 
-**Penguat suara atau volume rata menolak.** Situs itu mengunci suaranya, jadi browser tidak mengizinkan ekstensi mengolahnya.
+**Suara nggak mau dikuatkan.** Beberapa situs ngunci suaranya, jadi nggak bisa diapa-apain.
 
-**Bar jendela masih terlihat di Noe.** Jalankan `helper\pintasan-noe.ps1`, tutup Noe sepenuhnya, lalu buka lagi dari pintasannya.
+**Di Noe bar atasnya masih kelihatan.** Jalankan `pintasan-noe.ps1` di `Floaty\helper`, tutup Noe sampai benar-benar mati, buka lagi.
+
+Masih nggak bisa juga? [Kabarin di Issues](https://github.com/rdhrhmtllah/floaty/issues), sekalian tulis browser sama situsnya.
