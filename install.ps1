@@ -25,9 +25,15 @@ param(
   New-Item -ItemType Directory $sementara | Out-Null
   try {
     $zip = Join-Path $sementara 'floaty.zip'
-    Invoke-WebRequest $aset.browser_download_url -OutFile $zip -UseBasicParsing
-    $sidik = 'sha256:' + (Get-FileHash $zip -Algorithm SHA256).Hash
-    if ($aset.digest -and $aset.digest -ne $sidik) { throw 'File yang terunduh rusak. Coba lagi.' }
+    # Lewat ID file, karena alamat unduhan biasa bisa masih memberi file lama dari cache.
+    for ($i = 1; ; $i++) {
+      try {
+        Invoke-WebRequest $aset.url -Headers @{ Accept = 'application/octet-stream' } -OutFile $zip -UseBasicParsing
+        $sidik = 'sha256:' + (Get-FileHash $zip -Algorithm SHA256).Hash
+        if ($aset.digest -and $aset.digest -ne $sidik) { throw 'File yang terunduh rusak. Coba lagi beberapa menit lagi.' }
+        break
+      } catch { if ($i -ge 3) { throw }; Start-Sleep -Seconds 3 }
+    }
     Expand-Archive $zip "$sementara\isi"
     $isi = (Get-ChildItem "$sementara\isi" -Directory | Select-Object -First 1).FullName
 
