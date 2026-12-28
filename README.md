@@ -80,7 +80,7 @@ Yang belum bisa:
 
 ## Soal data
 
-Semuanya jalan di komputermu. Nggak ada server dan nggak ada yang dikirim ke mana-mana. Riwayat reels dan posisi nonton cuma disimpan di browser, bisa dihapus kapan aja dari halaman pengaturan.
+Floaty nggak punya server dan nggak ngumpulin apa-apa. Riwayat reels dan posisi nonton cuma disimpan di browser kamu, bisa dihapus kapan aja dari halaman pengaturan. Selengkapnya di [PRIVASI.md](PRIVASI.md).
 
 ## Mau ngoprek?
 
