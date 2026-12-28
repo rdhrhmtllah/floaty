@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengaturan Floaty</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <aside>
+    <div class="brand"><img src="icon-128.png" alt="" width="40" height="40"><span>Floaty</span></div>
+    <nav aria-label="Bagian pengaturan">
+      <a href="#otomatis">Auto-PiP</a>
+      <a href="#pemutaran">Pemutaran</a>
+      <a href="#reels-shorts">Reels &amp; Shorts</a>
+      <a href="#riwayat">Riwayat reels</a>
+      <a href="#subtitle">Subtitle</a>
+      <a href="#lanjut">Lanjut menonton</a>
+      <a href="#ingat">Ingat per situs</a>
+      <a href="#situs">Situs</a>
+      <a href="#pintasan">Pintasan</a>
+    </nav>
+    <p class="muted">Floaty <span id="version"></span></p>
+  </aside>
+  <main>
+    <h1>Pengaturan</h1>
+    <span class="saved" id="saved" role="status" aria-live="polite"></span>
+
+    <section class="card" id="otomatis">
+      <h2>Auto-PiP</h2>
+      <label class="row">
+        <span>
+          <strong>Buka PiP otomatis saat pindah tab</strong>
+          <small>Video yang sedang diputar pindah ke PiP saat kamu membuka tab lain, lalu kembali saat tab video dibuka lagi.</small>
+        </span>
+        <input type="checkbox" class="switch" data-setting="autoPip">
+      </label>
+      <p class="support" id="support"></p>
+      <p class="muted" id="lastClose"></p>
+    </section>
+
+    <section class="card" id="pemutaran">
+      <h2>Pemutaran</h2>
+      <div class="row">
+        <span>
+          <strong>Lompatan maju/mundur</strong>
+          <small>Untuk tombol ⟲/⟳, panah ←/→, dan shortcut global.</small>
+        </span>
+        <div class="segmented" role="radiogroup" aria-label="Lompatan maju/mundur" data-choice="seekStep"></div>
+      </div>
+    </section>
+
+    <section class="card" id="reels-shorts">
+      <h2>Reels &amp; Shorts</h2>
+      <p class="muted">Berlaku di PiP untuk YouTube Shorts, Instagram Reels, TikTok, dan Facebook Reels. Semuanya juga ada di tab Reels pada panel cepat PiP.</p>
+      <label class="row">
+        <span><strong>Auto-scroll</strong><small>Video berikutnya diputar otomatis saat yang sekarang selesai. Bisa juga lewat tombol ⤓ di bar bawah PiP.</small></span>
+        <input type="checkbox" class="switch" data-setting="autoScroll">
+      </label>
+      <div class="row">
+        <span><strong>Ulang tiap video</strong><small>Berapa kali satu video diputar sebelum auto-scroll pindah.</small></span>
+        <div class="segmented" role="radiogroup" aria-label="Ulang tiap video" data-choice="reelRepeat"></div>
+      </div>
+      <div class="row">
+        <span><strong>Durasi maksimal</strong><small>Auto-scroll pindah setelah waktu ini walau videonya belum selesai.</small></span>
+        <div class="segmented" role="radiogroup" aria-label="Durasi maksimal" data-choice="reelMax"></div>
+      </div>
+      <label class="row">
+        <span><strong>Lewati iklan</strong><small>Saat auto-scroll menyala, video berlabel iklan atau bersponsor langsung dilewati.</small></span>
+        <input type="checkbox" class="switch" data-setting="reelSkipAds">
+      </label>
+      <div class="row">
+        <span><strong>Berhenti setelah</strong><small>Batas sekali menonton. PiP dijeda dan menunggu kamu menekan Lanjut.</small></span>
+        <div class="segmented" role="radiogroup" aria-label="Berhenti setelah" data-choice="reelLimit"></div>
+      </div>
+      <label class="row">
+        <span><strong>Volume rata</strong><small>Video yang tiba-tiba keras diturunkan, yang terlalu pelan dinaikkan. Tidak bisa di TikTok karena TikTok mengolah suaranya sendiri.</small></span>
+        <input type="checkbox" class="switch" data-setting="reelLevel">
+      </label>
+    </section>
+
+    <section class="card" id="riwayat">
+      <div class="card-head">
+        <h2>Riwayat reels</h2>
+        <button type="button" class="ghost danger" id="clearReels">Hapus riwayat</button>
+      </div>
+      <label class="row">
+        <span><strong>Catat reels yang ditonton di PiP</strong><small>Disimpan hanya di browser ini, paling banyak 200. Yang diberi bintang tidak ikut terhapus. Iklan dan jendela penyamaran tidak dicatat.</small></span>
+        <input type="checkbox" class="switch" data-setting="reelLog">
+      </label>
+      <div class="reel-tools">
+        <input type="search" id="reelSearch" placeholder="Cari kreator atau judul" aria-label="Cari riwayat reels" autocomplete="off" spellcheck="false">
+        <button type="button" class="ghost" id="reelStars" aria-pressed="false">★ Berbintang</button>
+      </div>
+      <ul class="reels" id="reels"></ul>
+      <p class="empty muted" id="reelsEmpty"></p>
+    </section>
+
+    <section class="card" id="subtitle">
+      <h2>Subtitle di PiP</h2>
+      <div class="cap-preview" id="capPreview"><span>Contoh subtitle</span></div>
+      <label class="row"><span><strong>Ukuran</strong></span><input type="range" min="60" max="220" step="10" data-range="capSize"></label>
+      <label class="row"><span><strong>Posisi dari bawah</strong></span><input type="range" min="0" max="70" step="2" data-range="capBottom"></label>
+      <label class="row"><span><strong>Latar gelap</strong></span><input type="range" min="0" max="100" step="10" data-range="capBg"></label>
+    </section>
+
+    <section class="card" id="lanjut">
+      <h2>Lanjut menonton</h2>
+      <label class="row">
+        <span>
+          <strong>Tawarkan lanjut dari posisi terakhir</strong>
+          <small>Untuk video di atas 5 menit yang ditonton di PiP. Alamat, judul, dan posisinya disimpan hanya di browser ini, paling banyak 200 video. Jendela penyamaran tidak dicatat.</small>
+        </span>
+        <input type="checkbox" class="switch" data-setting="resume">
+      </label>
+      <div class="row">
+        <span class="muted" id="positionCount"></span>
+        <button type="button" class="ghost danger" id="clearPositions">Hapus posisi</button>
+      </div>
+    </section>
+
+    <section class="card" id="ingat">
+      <h2>Ingat per situs</h2>
+      <label class="row">
+        <span><strong>Ukuran jendela</strong><small>Lebar PiP terakhir, terpisah untuk video landscape dan video tegak seperti Shorts. Tingginya mengikuti rasio video.</small></span>
+        <input type="checkbox" class="switch" data-setting="rememberSize">
+      </label>
+      <label class="row">
+        <span><strong>Kecepatan</strong><small>Kecepatan yang terakhir dipilih di PiP.</small></span>
+        <input type="checkbox" class="switch" data-setting="rememberRate">
+      </label>
+      <label class="row">
+        <span><strong>Volume</strong><small>Volume dan status bisu dari PiP.</small></span>
+        <input type="checkbox" class="switch" data-setting="rememberVolume">
+      </label>
+      <label class="row">
+        <span><strong>Subtitle</strong><small>Subtitle menyala lagi kalau terakhir kamu nyalakan.</small></span>
+        <input type="checkbox" class="switch" data-setting="rememberCaptions">
+      </label>
+    </section>
+
+    <section class="card" id="situs">
+      <div class="card-head">
+        <h2>Situs</h2>
+        <button type="button" class="ghost danger" id="clearAll">Hapus semua</button>
+      </div>
+      <p class="muted">Situs muncul di sini setelah kamu memakai PiP di sana. Matikan Auto-PiP untuk situs tertentu lewat sakelarnya.</p>
+      <form class="add" id="addSite">
+        <input type="text" id="siteInput" placeholder="contoh: twitch.tv" aria-label="Nama situs" autocomplete="off" spellcheck="false">
+        <button type="submit">Matikan Auto-PiP di situs ini</button>
+      </form>
+      <ul class="sites" id="sites"></ul>
+      <p class="empty muted" id="empty">Belum ada situs tersimpan.</p>
+    </section>
+
+    <section class="card" id="pintasan">
+      <h2>Pintasan</h2>
+      <dl class="keys">
+        <dt><kbd>Alt</kbd><kbd>Shift</kbd><kbd>P</kbd></dt><dd>Buka PiP di halaman video</dd>
+        <dt><kbd>Spasi</kbd></dt><dd>Putar / jeda</dd>
+        <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Mundur / maju</dd>
+        <dt><kbd>↑</kbd><kbd>↓</kbd> · scroll</dt><dd>Volume (di Reels/Shorts: ganti video)</dd>
+        <dt><kbd>M</kbd></dt><dd>Bisukan</dd>
+        <dt><kbd>K</kbd></dt><dd>Pilihan kecepatan</dd>
+        <dt>Klik sekali</dt><dd>Munculkan / sembunyikan navigasi</dd>
+        <dt><kbd>F</kbd> · klik dua kali</dt><dd>Layar penuh</dd>
+        <dt>Tahan klik</dt><dd>Putar 2× selama ditahan</dd>
+        <dt><kbd>L</kbd> · <kbd>D</kbd></dt><dd>Suka · simpan (di Reels/Shorts)</dd>
+        <dt><kbd>N</kbd></dt><dd>Episode atau reel berikutnya</dd>
+        <dt><kbd>S</kbd></dt><dd>Lompat 20 detik</dd>
+        <dt><kbd>B</kbd></dt><dd>Ulang bagian A–B: tandai A, tandai B, matikan</dd>
+        <dt><kbd>C</kbd></dt><dd>Simpan screenshot</dd>
+        <dt>Seret video</dt><dd>Geser jendela PiP; menempel di tepi layar, tahan <kbd>Ctrl</kbd> agar bebas</dd>
+        <dt>Tarik tepi / sudut</dt><dd>Ubah ukuran PiP sesuai rasio video</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Tutup panel pengaturan / tutup PiP</dd>
+      </dl>
+      <h2 class="sub">Dari aplikasi mana pun, selama PiP terbuka</h2>
+      <p class="muted">Perlu helper Floaty untuk Windows. Semuanya memakai <kbd>Ctrl</kbd><kbd>Alt</kbd>.</p>
+      <dl class="keys">
+        <dt><kbd>P</kbd></dt><dd>Putar / jeda</dd>
+        <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Mundur / maju</dd>
+        <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Volume</dd>
+        <dt><kbd>N</kbd></dt><dd>Episode berikutnya</dd>
+        <dt><kbd>T</kbd></dt><dd>Tembus klik nyala / mati</dd>
+        <dt><kbd>F</kbd> · <kbd>M</kbd> · <kbd>H</kbd></dt><dd>Layar penuh · minimalkan · bar jendela</dd>
+      </dl>
+    </section>
+  </main>
+  <script src="settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

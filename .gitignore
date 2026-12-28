@@ -1,0 +1,4 @@
+dist/
+helper/*.exe
+*.pem
+Thumbs.db
