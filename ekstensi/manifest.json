@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Floaty",
-  "version": "1.19.0",
+  "version": "1.19.1",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAojpIPHSofH124IWTgLcO++NB4YKB2ddj2gz6F7i8pwe6t+dKVX4se3b9vsGwJOvBBIzPQV+94SpoJNGMMNvDYjaUG2gXn0wQ59ngeh6zWKfsnWhwgJQghnDMYzFMLWtTv+41h+LxTlOAdwtY6+MwvZkWF9cqaKrIYV5b8Y3jRAcBhcgUwMD9EOBjd/IJ5lxZrGQgeoJYP4peAgIMnGABT0kpFJi98Inr7wgMYY2PdzNwdm9QJ/Uz6GY+1+d8zjbyQlMCBcr+7wARDlJh2UUvsNDDWZv74S6P1PPyBZ4Dti1XtgweGUSALQ97SN8Urp2ZP40rCvcwf9GKN6vWcslhdQIDAQAB",
   "description": "Video yang tetap mengapung sambil kamu bekerja.",
   "icons": {

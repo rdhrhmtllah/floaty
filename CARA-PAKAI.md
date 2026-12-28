@@ -100,6 +100,6 @@ Pilih ikon PiP di presentasi atau orang yang mau dilihat. Suara dan tombol rapat
 
 **Suara nggak mau dikuatkan.** Beberapa situs ngunci suaranya, jadi nggak bisa diapa-apain.
 
-**Bar di atas jendela masih kelihatan.** Di Brave dan Noe, jalankan `Hilangkan Bar.cmd` di `Floaty\helper`. Windows mungkin minta izin admin, karena pintasan Brave dipakai semua pengguna. Setelah itu tutup browsernya sampai benar-benar mati, lalu buka lagi lewat pintasannya. Kalau pakai Chrome, buka PowerShell di folder itu dan jalankan `.\pintasan.ps1 -Browser Chrome`. Mau balik seperti semula? Tambahkan `-Kembalikan`.
+**Bar di atas jendela masih kelihatan.** Pastikan helper-nya versi terbaru: jalankan lagi perintah pasangnya. Kalau barnya sengaja mau dimunculkan atau disembunyikan, tekan `Ctrl+Alt+H`.
 
 Masih nggak bisa juga? [Kabarin di Issues](https://github.com/rdhrhmtllah/floaty/issues), sekalian tulis browser sama situsnya.

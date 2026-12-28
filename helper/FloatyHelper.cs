@@ -821,11 +821,10 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
     }
 
     // A site such as Google Meet can open its own PiP window, for which no extension asks to hide the bar.
-    // Dia draws every PiP window without one, so do the same for each PiP window of Noe, Brave and Chrome
-    // that allows it, see Crop.
+    // Dia draws every PiP window without one, so do the same for each PiP window of Noe, Brave and Chrome.
     private static bool IsPlainPip(IntPtr window)
     {
-        if (window == IntPtr.Zero || (GetWindowLong(window, ExtendedStyle) & (Topmost | NoRedirectionBitmap)) != Topmost ||
+        if (window == IntPtr.Zero || (GetWindowLong(window, ExtendedStyle) & Topmost) == 0 ||
             (GetWindowLong(window, Style) & WindowMenu) == 0 || GetWindow(window, OwnerWindow) != IntPtr.Zero) return false;
         var name = new StringBuilder(72);
         if (GetClassName(window, name, name.Capacity) == 0 ||
@@ -924,7 +923,8 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
             content.Width != watchedContent.Width || content.Height != watchedContent.Height;
         // Chromium drops the cut when the window frame changes, for example right after PlainFrame.
         Bounds cut;
-        bool lost = hidden && (GetWindowRgnBox(window, out cut) == 0 || cut.Top < content.Top - outer.Top);
+        bool lost = hidden && (GetWindowRgnBox(window, out cut) == 0 || cut.Top < content.Top - outer.Top ||
+            HasMica(window));
         if (!hidden || changed || lost)
         {
             if (!hidden) PlainFrame(window, true);
@@ -1018,11 +1018,9 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
 
     private bool Crop(IntPtr window, Bounds target, Bounds outer)
     {
-        // Windows keeps drawing all of such a window, so cutting it would only leave a bare, dark frame.
-        if ((GetWindowLong(window, ExtendedStyle) & NoRedirectionBitmap) != 0) return false;
         if (croppedWindow != window)
         {
-            ResetCrop();
+            LeaveCrop();
             croppedWindow = window;
             originalRegion = CreateRectRgn(0, 0, 0, 0);
             Bounds existing, player;
@@ -1051,16 +1049,42 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         return false;
     }
 
+    // Such windows have no surface of their own. Windows fills their frame with its Mica backdrop, also where it was
+    // cut away: a dark bar would stay.
+    private static bool HasMica(IntPtr window)
+    {
+        int backdrop;
+        return (GetWindowLong(window, ExtendedStyle) & NoRedirectionBitmap) != 0 &&
+            DwmGetWindowAttribute(window, 38, out backdrop, 4) == 0 && backdrop != 1;
+    }
+
     // Windows draws its outline and shadow around the whole window, also where the bar was cut away.
     private void PlainFrame(IntPtr window, bool plain)
     {
-        if (plain ? plainWindow == window : plainWindow != window || window == IntPtr.Zero) return;
-        if (plain) PlainFrame(plainWindow, false);
+        if (plain ? plainWindow == window && !HasMica(window) : plainWindow != window || window == IntPtr.Zero) return;
+        if (plain && plainWindow != window && !IsPlainPip(plainWindow)) PlainFrame(plainWindow, false);
+        int backdrop = plain ? 1 : 2;
+        if ((GetWindowLong(window, ExtendedStyle) & NoRedirectionBitmap) != 0)
+            DwmSetWindowAttribute(window, 38, ref backdrop, 4);
         int policy = plain ? 1 : 0, corners = plain ? 1 : 0, border = plain ? -2 : -1;
         DwmSetWindowAttribute(window, 2, ref policy, 4);
         DwmSetWindowAttribute(window, 33, ref corners, 4);
         DwmSetWindowAttribute(window, 34, ref border, 4);
         plainWindow = plain ? window : IntPtr.Zero;
+    }
+
+    // With PiP open in two browsers, the first window stays as it is while the second one is tidied.
+    private void LeaveCrop()
+    {
+        if (!IsPlainPip(croppedWindow))
+        {
+            ResetCrop();
+            return;
+        }
+        if (originalRegion != IntPtr.Zero) DeleteObject(originalRegion);
+        originalRegion = IntPtr.Zero;
+        croppedWindow = IntPtr.Zero;
+        cleanFloating = false;
     }
 
     private void ResetCrop()
@@ -1215,6 +1239,7 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder path, ref int length);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
     [DllImport("gdi32.dll")] private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int width, int height);
     private delegate void ShowCallback(IntPtr hook, uint kind, IntPtr window, int item, int child, uint thread, uint time);
