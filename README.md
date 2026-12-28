@@ -66,6 +66,8 @@ Scroll buat ganti video. Like, simpan, dan salin link bisa langsung dari jendela
 
 Ada hal yang nggak bisa dilakukan ekstensi sendirian, misalnya mindahin jendela, ngilangin bar di atasnya, atau layar penuh. Itu tugas helper, program kecil yang jalan di Windows. Dia nyala sendiri waktu PiP dibuka.
 
+Di Brave dan Noe, bar atasnya baru hilang setelah kamu jalankan `Hilangkan Bar.cmd` di `Floaty\helper` sekali, lalu buka ulang browsernya.
+
 Perintah pasang di atas sudah termasuk helper. Tanpa helper pun Floaty tetap bisa dipakai, cuma fitur-fitur tadi nggak ada. Kalau mau dicopot, jalankan `Copot Helper.cmd` di `Floaty\helper`.
 
 ## Jalan di mana?

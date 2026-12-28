@@ -1,4 +1,4 @@
-function attachMeetFullscreenRenderer(surface, video) {
+function attachMeetFullscreenRenderer(surface, video, isFullWindow) {
   const doc = surface.ownerDocument;
   const pip = doc.defaultView;
   const canvas = doc.createElement("canvas");
@@ -120,9 +120,7 @@ function attachMeetFullscreenRenderer(surface, video) {
   }
 
   function update() {
-    const fullscreen = pip.innerWidth >= pip.screen.width * .95 &&
-      pip.innerHeight >= pip.screen.height * .95;
-    if (!fullscreen) {
+    if (!isFullWindow()) {
       if (callback != null) video.cancelVideoFrameCallback(callback);
       callback = undefined;
       canvas.hidden = true;

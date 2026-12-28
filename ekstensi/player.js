@@ -403,6 +403,14 @@
     } catch {}
   });
 
+  // Where the window was grabbed, for the helper. Brave hides the real screen position of the mouse from pages,
+  // so this counts from the corner of the page. The added 100000 tells the helper so.
+  function spotInWindow(pip, x, y) {
+    const scale = pip.devicePixelRatio || 1;
+    const count = (value) => 100000 + Math.max(0, Math.round(value * scale));
+    return { x: count(x), y: count(y) };
+  }
+
   function addFrameTools(pip) {
     const doc = pip.document;
     const host = element(doc, "senja-frame");
@@ -423,10 +431,6 @@
     root.append(bar, grip);
     doc.documentElement.append(host);
     const show = (on) => { host.toggleAttribute("data-on", on); };
-    const point = (event) => {
-      const scale = pip.devicePixelRatio || 1;
-      return { x: Math.round(event.screenX * scale), y: Math.round(event.screenY * scale) };
-    };
     let hideTimer;
     let press = null;
     let dragged = false;
@@ -435,8 +439,8 @@
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => show(false), 2200);
       if (!press || press.id !== event.pointerId ||
-          Math.hypot(event.screenX - press.x, event.screenY - press.y) < 5) return;
-      const start = point({ screenX: press.x, screenY: press.y });
+          Math.hypot(event.clientX - press.x, event.clientY - press.y) < 5) return;
+      const start = spotInWindow(pip, press.x, press.y);
       press = null;
       dragged = true;
       send("senja-drag", start);
@@ -449,7 +453,7 @@
       const path = event.composedPath();
       if (path.includes(host)) return;
       if (path.some((node) => node.matches?.("input,select,textarea,[contenteditable=true],[role=slider]"))) return;
-      press = { id: event.pointerId, x: event.screenX, y: event.screenY };
+      press = { id: event.pointerId, x: event.clientX, y: event.clientY };
     }, true);
     for (const name of ["pointerup", "pointercancel"]) pip.addEventListener(name, () => { press = null; }, true);
     // The release after a drag must not press what it started on, such as the button that ends a call.
@@ -465,7 +469,7 @@
     grip.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
-      send("senja-grow", { ...point(event), edge: 12, width: pip.innerWidth, height: pip.innerHeight });
+      send("senja-grow", { ...spotInWindow(pip, event.clientX, event.clientY), edge: 12, width: pip.innerWidth, height: pip.innerHeight });
     });
   }
 
@@ -685,7 +689,7 @@
     surface.append(preview);
     let stopFullscreenRenderer = () => {};
     try {
-      stopFullscreenRenderer = attachMeetFullscreenRenderer(surface, preview);
+      stopFullscreenRenderer = attachMeetFullscreenRenderer(surface, preview, isFullWindow);
       syncStream();
       for (const name of ["emptied", "loadedmetadata", "playing"]) {
         source.addEventListener(name, syncStream, { signal: sourceEvents.signal });
@@ -728,6 +732,7 @@
   const isShortsPage = () => Boolean(senjaReels?.active());
 
   function mountPlayer(pip, video) {
+    let fullByHelper = null;
     const doc = pip.document;
     doc.title = "Floaty";
     sheet(doc, PLAYER_CSS, pip);
@@ -938,9 +943,19 @@
         .then((ok) => { if (!ok && !pip.closed) notifyPlayer("Helper resize belum terhubung."); });
     }
 
+    // The helper knows for sure. The screen size is only a guess: Brave gives pages a made-up one.
+    function isFullWindow() {
+      return fullByHelper ?? (pip.innerWidth >= pip.screen.availWidth - 24 &&
+        pip.innerHeight >= pip.screen.availHeight - 24);
+    }
+    function setFullWindow(full) {
+      if (fullByHelper === full) return;
+      fullByHelper = full;
+      if (!pip.closed) pip.dispatchEvent(new pip.Event("resize"));
+    }
+
     function updateGrip() {
-      grip.hidden = pip.innerWidth >= pip.screen.availWidth - 24 &&
-        pip.innerHeight >= pip.screen.availHeight - 24;
+      grip.hidden = isFullWindow();
     }
 
     function notifyPlayer(message) {
@@ -1809,7 +1824,7 @@
     function connectHelper() {
       try {
         helperPort = chrome.runtime.connect({ name: "senja-pip" });
-        helperPort.onDisconnect.addListener(() => { helperPort = null; });
+        helperPort.onDisconnect.addListener(() => { helperPort = null; setFullWindow(null); });
         helperPort.onMessage.addListener(({ key }) => {
           if (pip.closed) return;
           const say = (text) => { if (text) flash(text); };
@@ -1818,6 +1833,7 @@
             back: () => seekRipple(false), forward: () => seekRipple(true),
             louder: () => { if (!meetPreview) changeVolume(.05); }, quieter: () => { if (!meetPreview) changeVolume(-.05); },
             next: nextEpisode,
+            "full-on": () => setFullWindow(true), "full-off": () => setFullWindow(false),
             "through-on": () => { clickThrough = true; refreshPanel(); say("Tembus klik aktif"); },
             "through-off": () => { clickThrough = false; refreshPanel(); say("Tembus klik mati"); },
           };
@@ -2163,19 +2179,16 @@
       clearTimeout(sizeTimer);
       sizeTimer = setTimeout(() => {
         if (!settings.rememberSize || pip.closed) return;
-        const full = pip.innerWidth >= pip.screen.availWidth - 24 && pip.innerHeight >= pip.screen.availHeight - 24;
+        const full = isFullWindow();
         const tall = (reportedRatio || pip.innerWidth / pip.innerHeight) < 1;
         if (!full && pip.innerWidth >= 145) remember({ [tall ? "tallWidth" : "width"]: pip.innerWidth });
       }, 600);
     }, { signal });
     // Live resize: the helper follows the cursor from an edge or corner and keeps the video ratio.
-    const isFullWindow = () => pip.innerWidth >= pip.screen.availWidth - 24 &&
-      pip.innerHeight >= pip.screen.availHeight - 24;
     function startLiveResize(event, edge) {
-      const scale = pip.devicePixelRatio || 1;
       try {
         return chrome.runtime.sendMessage({
-          type: "senja-grow", x: Math.round(event.screenX * scale), y: Math.round(event.screenY * scale), edge,
+          type: "senja-grow", ...spotInWindow(pip, event.clientX, event.clientY), edge,
           width: video.videoWidth || pip.innerWidth, height: video.videoHeight || pip.innerHeight,
         }).then((reply) => reply?.ok === true).catch(() => false);
       } catch {
@@ -2185,7 +2198,7 @@
     grip.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 || drag || switchingShort) return;
       const ratio = reportedRatio || pip.innerWidth / pip.innerHeight;
-      const current = { id: event.pointerId, x: event.screenX, y: event.screenY,
+      const current = { id: event.pointerId, x: event.clientX, y: event.clientY,
         start: pip.innerWidth, width: pip.innerWidth, ratio, live: false };
       drag = current;
       grip.setPointerCapture(event.pointerId);
@@ -2201,8 +2214,8 @@
     });
     grip.addEventListener("pointermove", (event) => {
       if (drag?.id !== event.pointerId || drag.live) return;
-      const x = event.screenX - drag.x;
-      const y = (event.screenY - drag.y) * drag.ratio;
+      const x = event.clientX - drag.x;
+      const y = (event.clientY - drag.y) * drag.ratio;
       const size = targetSize(drag.start + (Math.abs(x) > Math.abs(y) ? x : y), drag.ratio);
       drag.width = size.width;
       resizePreview.textContent = size.width + " × " + size.height;
@@ -2277,21 +2290,20 @@
       ignoreClick = !event.target.closest(".bottom,button") && closePanel();
       dragged = false;
       if (event.button !== 0 || event.pointerType === "touch" || event.target.closest(usesPointer)) return;
-      press = { id: event.pointerId, x: event.screenX, y: event.screenY };
+      press = { id: event.pointerId, x: event.clientX, y: event.clientY };
       if (onVideo(event)) holdTimer = setTimeout(startHold, 450);
     });
     // Listening on the window keeps fast drags that leave the video before the first move arrives.
     pip.addEventListener("pointermove", (event) => {
       if (!press || press.id !== event.pointerId ||
-          Math.hypot(event.screenX - press.x, event.screenY - press.y) < 5) return;
+          Math.hypot(event.clientX - press.x, event.clientY - press.y) < 5) return;
       const { x, y } = press;
       press = null;
       endHold();
       dragged = true;
       if (isFullWindow()) return;
-      const scale = pip.devicePixelRatio || 1;
       try {
-        chrome.runtime.sendMessage({ type: "senja-drag", x: Math.round(x * scale), y: Math.round(y * scale) })
+        chrome.runtime.sendMessage({ type: "senja-drag", ...spotInWindow(pip, x, y) })
           .then((reply) => {
             if (!reply?.ok && !pip.closed) notifyPlayer("Helper belum terhubung. Tekan Ctrl+Alt+H untuk menampilkan bar.");
           }).catch(() => {});

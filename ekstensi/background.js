@@ -56,7 +56,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     if (action === "drag") {
       const { x, y } = message;
-      if (![x, y].every((point) => Number.isInteger(point) && Math.abs(point) <= 99999)) {
+      if (![x, y].every((point) => Number.isInteger(point) && Math.abs(point) <= 199999)) {
         sendResponse({ ok: false });
         return;
       }
@@ -81,7 +81,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (action === "grow") {
       // Key order matters: the helper matches this exact JSON shape.
       const { x, y, edge, width, height } = message;
-      if (![x, y].every((point) => Number.isInteger(point) && Math.abs(point) <= 99999) ||
+      if (![x, y].every((point) => Number.isInteger(point) && Math.abs(point) <= 199999) ||
           !Number.isInteger(edge) || edge < 1 || edge > 15 ||
           ![width, height].every((size) => Number.isInteger(size) && size > 0 && size <= 16384)) {
         sendResponse({ ok: false });

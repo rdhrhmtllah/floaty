@@ -32,9 +32,10 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
     // Global shortcuts, active only while the extension has a PiP window open.
     private const int FirstKeyId = 10, ThroughKeyId = 16;
     private static readonly string[] KeyNames = { "ready", "play", "back", "forward", "louder", "quieter", "next",
-        "through-on", "through-off" };
+        "through-on", "through-off", "full-on", "full-off" };
     private const string CommandName = @"Local\PiPSenjaFullscreen.Command.";
     private const int CommandSlots = 16;
+    private const int FullOn = 9, FullOff = 10, PageOffset = 100000;
     private const int EdgeLeft = 1, EdgeTop = 2, EdgeRight = 4, EdgeBottom = 8;
     private const uint NoSize = 0x0001;
     // The browser only starts this program for the extensions listed in the host file.
@@ -87,8 +88,8 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
     private readonly ShowCallback showCallback;
     private IntPtr showHook, watchedWindow, plainWindow;
     private Bounds watchedContent;
-    private int watchAttempts;
-    private bool keepBar;
+    private int watchAttempts, settling;
+    private bool keepBar, wasPressed;
 
     [STAThread]
     private static void Main(string[] args)
@@ -136,7 +137,7 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
                         accepted = SignalResidentHelper(SizingEventName, OpacityMode,
                             int.Parse(opacity.Groups[1].Value), int.Parse(opacity.Groups[2].Value));
                     // Makes sure the helper runs, and tells whether it hides the bar of a PiP window by itself.
-                    if (body == "{\"action\":\"wake\"}") accepted = SignalResidentHelper(null) && NoeFrameOpen();
+                    if (body == "{\"action\":\"wake\"}") accepted = SignalResidentHelper(null) && PlainPipOpen();
                     if (body == "{\"action\":\"toggle\"}") accepted = SignalResidentHelper(ToggleEventName);
                     if (body == "{\"action\":\"clean\"}") accepted = SignalResidentHelper(CleanEventName);
                     if (body == "{\"action\":\"minimize\"}") accepted = SignalResidentHelper(MinimizeEventName);
@@ -296,12 +297,12 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         listenerTimer = new System.Windows.Forms.Timer { Interval = 500 };
         listenerTimer.Tick += (s, e) => { if (listener == null || listener.HasExited) StopListening(); };
         watchTimer = new System.Windows.Forms.Timer { Interval = 90 };
-        watchTimer.Tick += (s, e) => WatchNoe();
+        watchTimer.Tick += (s, e) => WatchPlainPip();
         scanTimer = new System.Windows.Forms.Timer { Interval = 1000 };
-        scanTimer.Tick += (s, e) => FindNoeFrame();
+        scanTimer.Tick += (s, e) => FindPlainPip();
         showCallback = (hook, kind, window, item, child, thread, time) =>
         {
-            if (item == 0 && window != watchedWindow && IsNoeFrame(window)) StartWatching(window);
+            if (item == 0 && window != watchedWindow && IsPlainPip(window)) StartWatching(window);
         };
         cleanTimer = new System.Windows.Forms.Timer { Interval = 100 };
         cleanTimer.Tick += (s, e) =>
@@ -341,7 +342,7 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         RegisterHotKey(Handle, FrameHotkeyId, 0x4003, (uint)Keys.H);
         RegisterHotKey(Handle, MinimizeHotkeyId, 0x4003, (uint)Keys.M);
         showHook = SetWinEventHook(ShowEvent, ShowEvent, IntPtr.Zero, showCallback, 0, 0, 0);
-        FindNoeFrame();
+        FindPlainPip();
         scanTimer.Start();
         // The browser starts the helper by itself, so it only speaks up when something is wrong.
         if (!shortcut) Tell("Ctrl+Alt+F sudah dipakai aplikasi lain. Klik dua kali ikon tray untuk mengubah ukuran PiP.");
@@ -503,6 +504,7 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         RegisterHotKey(Handle, ThroughKeyId, 0x4003, (uint)Keys.T);
         listenerTimer.Start();
         SendCommand(0);
+        SendCommand(expandedWindow != IntPtr.Zero && IsWindowVisible(expandedWindow) ? FullOn : FullOff);
     }
 
     private void StopListening()
@@ -608,11 +610,22 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
 
     // Moves the PiP window with the cursor while the left button stays down. The extension sends
     // where the press started, so the window keeps its offset under the cursor.
+    // The extension counts from the corner of its page, marked by PageOffset, because Brave hides
+    // the real screen position from pages.
+    private static void FromPage(IntPtr window, ref int x, ref int y)
+    {
+        Bounds content;
+        if (x < PageOffset || y < PageOffset || window == IntPtr.Zero || !FindPlayerRect(window, out content)) return;
+        x += content.Left - PageOffset;
+        y += content.Top - PageOffset;
+    }
+
     private void StartDrag(int x, int y)
     {
         growing = false;
         var window = FindTarget();
         Bounds start;
+        FromPage(window, ref x, ref y);
         if (window == IntPtr.Zero || window == expandedWindow || !GetWindowRect(window, out start) ||
             (GetAsyncKeyState(0x01) & 0x8000) == 0) return;
         Point cursor;
@@ -679,6 +692,7 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         double ratio = videoWidth > 0 && videoHeight > 0 ? (double)videoWidth / videoHeight
             : (double)content.Width / content.Height;
         if (ratio < 0.15 || ratio > 8) return;
+        FromPage(window, ref x, ref y);
         bool trusted = Math.Abs(cursor.X - x) < 240 && Math.Abs(cursor.Y - y) < 240;
         dragWindow = window;
         dragAnchorX = trusted ? x : cursor.X;
@@ -768,6 +782,7 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         }
         else
         {
+            SendCommand(FullOn);
             layoutTimer.Stop();
             layoutTimer.Start();
         }
@@ -806,17 +821,23 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
     }
 
     // A site such as Google Meet can open its own PiP window, for which no extension asks to hide the bar.
-    // Dia draws every PiP window without one, so do the same for each PiP window of Noe.
-    private static bool IsNoeFrame(IntPtr window)
+    // Dia draws every PiP window without one, so do the same for each PiP window of Noe, Brave and Chrome
+    // that allows it, see Crop.
+    private static bool IsPlainPip(IntPtr window)
     {
-        if (window == IntPtr.Zero || (GetWindowLong(window, ExtendedStyle) & Topmost) == 0 ||
+        if (window == IntPtr.Zero || (GetWindowLong(window, ExtendedStyle) & (Topmost | NoRedirectionBitmap)) != Topmost ||
             (GetWindowLong(window, Style) & WindowMenu) == 0 || GetWindow(window, OwnerWindow) != IntPtr.Zero) return false;
         var name = new StringBuilder(72);
         if (GetClassName(window, name, name.Capacity) == 0 ||
             !name.ToString().StartsWith("Chrome_WidgetWin_", StringComparison.Ordinal)) return false;
         uint owner;
         GetWindowThreadProcessId(window, out owner);
-        return string.Equals(NameOfProcess(owner), "Noe", StringComparison.OrdinalIgnoreCase);
+        return IsChromium(NameOfProcess(owner));
+    }
+
+    private static bool IsChromium(string process)
+    {
+        return Array.IndexOf(new[] { "noe", "brave", "chrome" }, process.ToLowerInvariant()) >= 0;
     }
 
     // Process.ProcessName reads the list of all processes each time, too heavy for a repeated check.
@@ -833,23 +854,23 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         finally { CloseHandle(process); }
     }
 
-    private static bool NoeFrameOpen()
+    private static bool PlainPipOpen()
     {
         bool found = false;
         for (int attempt = 0; attempt < 15 && !found; attempt++)
         {
             if (attempt > 0) Thread.Sleep(100);
-            EnumWindows((window, unused) => !(found = IsWindowVisible(window) && IsNoeFrame(window)), IntPtr.Zero);
+            EnumWindows((window, unused) => !(found = IsWindowVisible(window) && IsPlainPip(window)), IntPtr.Zero);
         }
         return found;
     }
 
-    private void FindNoeFrame()
+    private void FindPlainPip()
     {
         if (watchedWindow != IntPtr.Zero && IsWindow(watchedWindow)) return;
         EnumWindows((window, unused) =>
         {
-            if (!IsWindowVisible(window) || !IsNoeFrame(window)) return true;
+            if (!IsWindowVisible(window) || !IsPlainPip(window)) return true;
             StartWatching(window);
             return false;
         }, IntPtr.Zero);
@@ -860,14 +881,15 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         watchedWindow = window;
         watchedContent = new Bounds();
         watchAttempts = 200;
+        settling = 60;
         keepBar = false;
         // Quick at first, so that the bar is gone before it is noticed.
         watchTimer.Interval = 15;
         watchTimer.Start();
-        WatchNoe();
+        WatchPlainPip();
     }
 
-    private void WatchNoe()
+    private void WatchPlainPip()
     {
         var window = watchedWindow;
         if (!IsWindow(window))
@@ -880,26 +902,63 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         // A window that was closed while it filled the screen.
         if (expandedWindow != IntPtr.Zero && !IsWindowVisible(expandedWindow)) expandedWindow = IntPtr.Zero;
         if (keepBar || expandedWindow != IntPtr.Zero || !IsWindowVisible(window) || IsIconic(window)) return;
-        // The window is being moved or sized.
-        if (GetAsyncKeyState(1) < 0) return;
         Bounds outer, content;
-        if (!GetWindowRect(window, out outer) || !FindPlayerRect(window, out content))
+        bool measured = GetWindowRect(window, out outer) & FindPlayerRect(window, out content);
+        bool pressed = GetAsyncKeyState(1) < 0, justPressed = pressed && !wasPressed;
+        wasPressed = pressed;
+        bool near = measured && NearEdge(content);
+        if (near && justPressed && dragWindow == IntPtr.Zero) GrabEdge(window);
+        // The window is being moved or sized.
+        if (pressed) return;
+        if (!measured)
         {
             // It is no PiP window after all.
             if (watchedContent.Width == 0 && --watchAttempts <= 0) { watchTimer.Stop(); watchedWindow = IntPtr.Zero; }
             return;
         }
-        if (watchTimer.Interval != 90) watchTimer.Interval = 90;
+        int pace = near || settling > 0 ? 15 : 90;
+        if (settling > 0) settling--;
+        if (watchTimer.Interval != pace) watchTimer.Interval = pace;
         bool hidden = cleanFloating && croppedWindow == window;
         bool changed = content.Left - outer.Left != watchedContent.Left || content.Top - outer.Top != watchedContent.Top ||
             content.Width != watchedContent.Width || content.Height != watchedContent.Height;
-        if ((!hidden || changed) && HideFrame(window))
+        // Chromium drops the cut when the window frame changes, for example right after PlainFrame.
+        Bounds cut;
+        bool lost = hidden && (GetWindowRgnBox(window, out cut) == 0 || cut.Top < content.Top - outer.Top);
+        if (!hidden || changed || lost)
         {
-            cleanFloating = true;
-            PlainFrame(window, true);
+            if (!hidden) PlainFrame(window, true);
+            cleanFloating = HideFrame(window);
+            if (!cleanFloating) PlainFrame(window, false);
+            else PlainFrame(window, true);
         }
         watchedContent = new Bounds { Left = content.Left - outer.Left, Top = content.Top - outer.Top,
             Right = content.Right - outer.Left, Bottom = content.Bottom - outer.Top };
+    }
+
+    // Chromium keeps the outermost pixels of the page for its window frame. With the frame cut away nothing answers
+    // there: the page gets no press and Windows does not size the window. So the helper sizes it from there.
+    private static bool NearEdge(Bounds content)
+    {
+        Point cursor;
+        if (!GetCursorPos(out cursor) || cursor.X < content.Left || cursor.X >= content.Right ||
+            cursor.Y < content.Top || cursor.Y >= content.Bottom) return false;
+        return Math.Min(Math.Min(cursor.X - content.Left, content.Right - cursor.X),
+            Math.Min(cursor.Y - content.Top, content.Bottom - cursor.Y)) <= 32;
+    }
+
+    private void GrabEdge(IntPtr window)
+    {
+        Point cursor;
+        IntPtr hit;
+        if (!GetCursorPos(out cursor) || GetAncestor(WindowFromPoint(cursor), 2) != window ||
+            SendMessageTimeout(window, 0x0084, IntPtr.Zero, new IntPtr((cursor.Y << 16) | (cursor.X & 0xffff)),
+                2, 60, out hit) == IntPtr.Zero) return;
+        // From HTLEFT (10) to HTBOTTOMRIGHT (17).
+        int[] edges = { EdgeLeft, EdgeRight, EdgeTop, EdgeTop | EdgeLeft, EdgeTop | EdgeRight,
+            EdgeBottom, EdgeBottom | EdgeLeft, EdgeBottom | EdgeRight };
+        int index = hit.ToInt32() - 10;
+        if (index >= 0 && index < edges.Length) StartGrow(cursor.X, cursor.Y, edges[index], 0, 0);
     }
 
     private bool CleanFloatingWindow()
@@ -1050,18 +1109,15 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         if (GetClassName(window, windowClass, windowClass.Capacity) == 0) return false;
         string className = windowClass.ToString();
         string processName = NameOfProcess(owner);
-        if (string.Equals(processName, "brave", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(processName, "chrome", StringComparison.OrdinalIgnoreCase))
-            return className.StartsWith("Chrome_WidgetWin_", StringComparison.Ordinal);
         if (string.Equals(processName, "Dia", StringComparison.OrdinalIgnoreCase))
         {
             // Dia also uses topmost XAML windows for popups; a PiP window holds a page.
             Bounds content;
             return className == "BCNYXamlHostWindow" && FindPlayerRect(window, out content);
         }
-        if (string.Equals(processName, "Noe", StringComparison.OrdinalIgnoreCase))
+        if (IsChromium(processName))
         {
-            // Noe's own pages and pop-ups use the same class; only PiP stands alone with a window menu and a page.
+            // The browser's own pages, menus and tips use the same class; only PiP stands alone with a window menu and a page.
             Bounds content;
             return className.StartsWith("Chrome_WidgetWin_", StringComparison.Ordinal) &&
                 GetWindow(window, OwnerWindow) == IntPtr.Zero &&
@@ -1075,6 +1131,7 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         layoutTimer.Stop();
         var window = expandedWindow;
         expandedWindow = IntPtr.Zero;
+        SendCommand(FullOff);
         uint owner;
         if (window == IntPtr.Zero || !IsWindow(window) ||
             GetWindowThreadProcessId(window, out owner) == 0 || owner != expandedOwner) return;
@@ -1165,6 +1222,11 @@ internal sealed class PipFullscreen : NativeWindow, IDisposable
         ShowCallback callback, uint process, uint thread, uint flags);
     [DllImport("user32.dll")] private static extern bool UnhookWinEvent(IntPtr hook);
     [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr window, uint relation);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr window, uint kind);
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(Point point);
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]
+    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam, IntPtr lParam,
+        uint flags, uint wait, out IntPtr result);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr window);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
