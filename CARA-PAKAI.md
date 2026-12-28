@@ -2,7 +2,7 @@
 
 Belum dipasang? [Ke sini dulu](https://github.com/rdhrhmtllah/floaty#cara-pasang).
 
-Yang ada tanda 🪟 butuh helper Windows. Kalau kamu pasang lewat PowerShell, helper-nya sudah ikut.
+Yang ada tulisan *(helper)* butuh helper Windows. Kalau kamu pasang lewat PowerShell, helper-nya sudah ikut.
 
 ## Buka dan tutup
 
@@ -10,14 +10,14 @@ Arahkan kursor ke video, klik ikon PiP di sebelah kanannya. Bisa juga pakai `Alt
 
 Kalau kamu pindah tab pas video lagi jalan, PiP kebuka sendiri, dan nutup lagi waktu kamu balik ke tab itu. Kalau kamu yang buka manual, dia nggak akan nutup sendiri.
 
-Di pojok kanan atas ada tiga tombol: balik ke tab video, minimalkan 🪟, dan tutup.
+Di pojok kanan atas ada tiga tombol: balik ke tab video, minimalkan *(helper)*, dan tutup.
 
 ## Pakai mouse
 
 - Klik sekali: munculin atau sembunyiin tombol. Videonya nggak ke-pause.
-- Klik dua kali: layar penuh 🪟
+- Klik dua kali: layar penuh *(helper)*
 - Tahan: ngebut 2× selama ditahan
-- Tarik gambarnya: pindahin jendela 🪟. Dia nempel sendiri di pinggir layar, tahan `Ctrl` kalau nggak mau nempel.
+- Tarik gambarnya: pindahin jendela *(helper)*. Dia nempel sendiri di pinggir layar, tahan `Ctrl` kalau nggak mau nempel.
 - Tarik pojok kanan bawah: ubah ukuran. Pakai helper, semua sisi bisa ditarik.
 - Scroll: volume. Di Reels, scroll buat ganti video.
 
@@ -30,7 +30,7 @@ Di pojok kanan atas ada tiga tombol: balik ke tab video, minimalkan 🪟, dan tu
 | `↑` `↓` | volume, atau ganti video di Reels |
 | `M` | mute |
 | `K` | pilih kecepatan |
-| `F` | layar penuh 🪟 |
+| `F` | layar penuh *(helper)* |
 | `S` | maju 20 detik, buat video di atas 5 menit |
 | `N` | episode berikutnya, kalau situsnya punya |
 | `B` | tandai awal, tekan lagi tandai akhir, tekan lagi buat berhenti ngulang |
@@ -38,7 +38,7 @@ Di pojok kanan atas ada tiga tombol: balik ke tab video, minimalkan 🪟, dan tu
 | `L` `D` | like / simpan di Reels |
 | `Esc` | tutup |
 
-Yang ini jalan dari aplikasi mana aja selama PiP kebuka 🪟:
+Yang ini jalan dari aplikasi mana aja selama PiP kebuka, asal helper-nya terpasang:
 
 | Tombol | Buat apa |
 |---|---|
@@ -77,7 +77,7 @@ Reels yang pernah kamu tonton ada di halaman pengaturan. Bisa dicari, dibintangi
 
 - **Umum**: kecepatan, buka otomatis di situs ini, lanjut posisi terakhir, lompatan
 - **Subtitle**: yang tadi
-- **Jendela** 🪟: tempel ke pojok, ukuran, transparan, tembus klik
+- **Jendela** *(helper)*: tempel ke pojok, ukuran, transparan, tembus klik
 - **Alat**: penguat suara, timer tidur, ulang A–B, screenshot
 
 Pengaturan yang lebih lengkap ada di klik kanan ikon Floaty, lalu **Options**.
